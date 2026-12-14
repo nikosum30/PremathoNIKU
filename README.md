@@ -48,3 +48,12 @@ The RSVP screen now uses a single real HTML card with its own labels and control
 V7 changes:
 - Dress Code ↔ RSVP uses a quicker symmetric crossfade; all other locked transitions are unchanged.
 - RSVP baked-in artwork controls are masked beneath the real HTML form to prevent duplicate Submit RSVP/UI, especially in the Not Attending state.
+
+## V8 STANDARD transition update
+
+- Uses native browser scrolling (Lenis removed).
+- Removes the sticky 700vh GSAP chapter-transition timeline.
+- Each of the six screens is a normal 100svh section.
+- Keeps only a subtle 250ms active-section opacity emphasis.
+- Keeps the persistent star field and occasional shooting star.
+- Keeps the Venue map hotspot and Google Sheets RSVP behavior.

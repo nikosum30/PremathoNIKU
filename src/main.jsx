@@ -1,11 +1,8 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import Lenis from '@studio-freight/lenis';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './styles.css';
 
-gsap.registerPlugin(ScrollTrigger);
 
 const RSVP_API = 'https://script.google.com/macros/s/AKfycbwvGEIx3en8flVLpmQ5dT70_cXF4W0jSg3MjaQGD_qrjb__EianQkkm-a00SEvDO_5R/exec';
 
@@ -334,142 +331,36 @@ function RSVPOverlay({ enabled }) {
 }
 
 function App() {
-  const stageRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const sceneRefs = useRef([]);
 
+  // Standard/native scrolling. No Lenis and no scroll-scrubbed GSAP timeline.
+  // IntersectionObserver is used only to determine which chapter owns the
+  // interactive controls and to add a very short visual emphasis transition.
   useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.075, smoothWheel: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    const tick = (time) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    const nodes = sceneRefs.current.filter(Boolean);
+    if (!nodes.length) return;
 
-    return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-    };
-  }, []);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
 
-  useLayoutEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ctx = gsap.context(() => {
-      SCENES.forEach((scene, i) => {
-        gsap.set(`#${scene.id}`, {
-          opacity: i === 0 ? 1 : 0,
-          yPercent: 0,
-          scale: 1,
-          filter: i === 0 ? 'brightness(1)' : 'brightness(0.72)',
-        });
-      });
-
-      const tl = gsap.timeline({ defaults: { ease: 'none' } });
-
-      if (reduced) {
-        for (let i = 0; i < SCENES.length - 1; i++) {
-          tl.to(`#${SCENES[i + 1].id}`, { opacity: 1, duration: 1 }, i)
-            .to(`#${SCENES[i].id}`, { opacity: 0, duration: 1 }, i);
+        if (visible.length) {
+          const index = Number(visible[0].target.dataset.sceneIndex || 0);
+          setActiveIndex(index);
         }
-      } else {
-        for (let i = 0; i < SCENES.length - 1; i++) {
-          const outgoing = `#${SCENES[i].id}`;
-          const incoming = `#${SCENES[i + 1].id}`;
-          const base = i;
-
-          if (i === 4) {
-            // Dress Code <-> RSVP: intentionally quicker and cleaner than the
-            // cinematic chapter transitions. Because the master timeline is
-            // scrubbed, the same crossfade runs identically in reverse when
-            // scrolling from RSVP back to Dress Code.
-            tl.to(incoming, {
-              opacity: 1,
-              yPercent: 0,
-              filter: 'brightness(1)',
-              duration: 0.30,
-            }, base + 0.12);
-
-            tl.to(outgoing, {
-              opacity: 0,
-              yPercent: 0,
-              filter: 'brightness(0.82)',
-              duration: 0.32,
-            }, base + 0.14);
-          } else {
-            // Locked V5 transition model for story chapters: incoming becomes
-            // visible first; outgoing only recedes after the next scene is present.
-            tl.to(incoming, {
-              opacity: 1,
-              yPercent: 0,
-              filter: 'brightness(1)',
-              duration: 0.60,
-            }, base + 0.14);
-
-            tl.to(outgoing, {
-              opacity: 0.88,
-              filter: 'brightness(0.92)',
-              duration: 0.18,
-            }, base + 0.25);
-
-            tl.to(outgoing, {
-              opacity: 0.62,
-              filter: 'brightness(0.78)',
-              yPercent: -0.30,
-              duration: 0.24,
-            }, base + 0.43);
-
-            tl.to(outgoing, {
-              opacity: 0.34,
-              filter: 'brightness(0.64)',
-              yPercent: -0.55,
-              duration: 0.22,
-            }, base + 0.67);
-
-            tl.to(outgoing, {
-              opacity: 0.16,
-              filter: 'brightness(0.54)',
-              yPercent: -0.70,
-              duration: 0.11,
-            }, base + 0.89);
-
-            tl.to(outgoing, {
-              opacity: 0,
-              duration: 0.10,
-            }, base + 1.00);
-
-            tl.to(`${incoming} .section-art`, {
-              yPercent: -0.25,
-              duration: 0.24,
-            }, base + 0.76);
-          }
-        }
-
-        // Hold the final RSVP view long enough to interact comfortably.
-        tl.to({}, { duration: 0.90 });
+      },
+      {
+        root: null,
+        rootMargin: '-18% 0px -18% 0px',
+        threshold: [0.18, 0.35, 0.5, 0.7],
       }
+    );
 
-      ScrollTrigger.create({
-        animation: tl,
-        trigger: stageRef.current,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: reduced ? true : 0.72,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          // Interaction thresholds follow the actual overlap timeline rather than
-          // dividing the page into equal chunks. The final RSVP becomes usable as
-          // soon as it has visually taken over the viewport.
-          const p = self.progress;
-          const approx = p < 0.15 ? 0
-            : p < 0.31 ? 1
-            : p < 0.47 ? 2
-            : p < 0.63 ? 3
-            : p < 0.78 ? 4
-            : 5;
-          setActiveIndex((prev) => prev === approx ? prev : approx);
-        },
-      });
-    }, stageRef);
-
-    return () => ctx.revert();
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -479,24 +370,26 @@ function App() {
         <ShootingStar />
       </div>
 
-      <main>
-        <section ref={stageRef} className="story-stage" aria-label="Nithin and Kusuma wedding reception invitation">
-          <div className="sticky-viewport">
-            {SCENES.map((scene, index) => (
-              <Scene key={scene.id} scene={scene} index={index}>
-                {index === 3 && <VenueHotspot enabled={activeIndex === 3} />}
-                {index === 5 && <>
-                  <div className="rsvp-art-mask" aria-hidden="true" />
-                  <RSVPOverlay enabled={activeIndex === 5} />
-                </>}
-              </Scene>
-            ))}
-            <div className="transition-atmosphere" aria-hidden="true" />
-          </div>
-        </section>
+      <main className="standard-story" aria-label="Nithin and Kusuma wedding reception invitation">
+        {SCENES.map((scene, index) => (
+          <section
+            key={scene.id}
+            ref={(node) => { sceneRefs.current[index] = node; }}
+            data-scene-index={index}
+            className={`standard-scene ${activeIndex === index ? 'is-active' : ''}`}
+            aria-label={scene.alt}
+          >
+            <Scene scene={scene} index={index}>
+              {index === 3 && <VenueHotspot enabled={activeIndex === 3} />}
+              {index === 5 && <>
+                <div className="rsvp-art-mask" aria-hidden="true" />
+                <RSVPOverlay enabled={activeIndex === 5} />
+              </>}
+            </Scene>
+          </section>
+        ))}
       </main>
     </>
   );
 }
-
 createRoot(document.getElementById('root')).render(<App />);

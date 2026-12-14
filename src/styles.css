@@ -14,29 +14,33 @@ body { overflow-x: hidden; overscroll-behavior-y: none; }
 button, input, select { font: inherit; }
 main { position: relative; z-index: 1; }
 
-/* One master sticky stage for all six final screens. Every transition reuses the
-   approved V5 overlap timing, so there are no empty bands between chapters. */
-.story-stage {
+/* Standard/native section flow. Each chapter is one normal viewport-height
+   section. No sticky scrub timeline, no long overlap, no scale/blur handoff. */
+.standard-story {
   position: relative;
-  height: 700svh;
+  z-index: 1;
   background: var(--navy);
 }
 
-.sticky-viewport {
-  position: sticky;
-  top: 0;
+.standard-scene {
+  position: relative;
   height: 100svh;
+  min-height: 100svh;
   overflow: hidden;
-  isolation: isolate;
   background: var(--navy);
+  opacity: .94;
+  transition: opacity .25s ease;
+}
+
+.standard-scene.is-active {
+  opacity: 1;
 }
 
 .scene {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  z-index: var(--scene-z);
-  will-change: opacity, transform, filter;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -75,7 +79,6 @@ main { position: relative; z-index: 1; }
   z-index: 0;
   user-select: none;
   pointer-events: none;
-  will-change: transform;
 }
 
 .scene-vignette {
@@ -86,15 +89,6 @@ main { position: relative; z-index: 1; }
   background:
     radial-gradient(ellipse at 50% 42%, rgba(2,11,23,0.00) 0%, rgba(2,11,23,0.025) 47%, rgba(2,11,23,0.33) 100%),
     linear-gradient(90deg, rgba(0,0,0,0.32), transparent 15%, transparent 85%, rgba(0,0,0,0.32));
-}
-
-.transition-atmosphere {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, transparent 0%, transparent 62%, rgba(2,11,23,0.12) 100%);
 }
 
 .celestial-layer {
@@ -388,7 +382,6 @@ select.rsvp-control {
 }
 
 @media (max-width: 700px) and (orientation: portrait) {
-  .story-stage { height: 680svh; }
   .scene-backdrop {
     filter: blur(20px) brightness(0.22) saturate(0.74);
     opacity: 0.80;
@@ -411,7 +404,6 @@ select.rsvp-control {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-stage { height: 620svh; }
   .celestial-layer { opacity: .13; }
   .shooting-star { display: none; }
 }
