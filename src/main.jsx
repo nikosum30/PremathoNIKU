@@ -8,6 +8,7 @@ const RSVP_API = 'https://script.google.com/macros/s/AKfycbwvGEIx3en8flVLpmQ5dT7
 
 const SCENES = [
   { id: 'hero-scene', src: './assets/01-hero.webp', alt: 'Nithin and Kusuma — Join our wedding reception', aspect: 941 / 1672 },
+  { id: 'gallery-scene', src: './assets/gallery-background.webp', aspect: 9 / 16, alt: 'The Beginning of Forever — wedding photographs' },
   { id: 'city-scene', src: './assets/02-charlotte.webp', alt: 'Charlotte, North Carolina — Where our story began', aspect: 941 / 1672 },
   { id: 'invitation-scene', src: './assets/03-invitation.webp', alt: 'Wedding reception invitation — January 9, 2027 at 7:00 PM', aspect: 941 / 1671 },
   { id: 'venue-scene', src: './assets/04-venue.webp', alt: 'Utsav Event Spaces — 5533 Westpark Drive, Charlotte, North Carolina', aspect: 941 / 1671 },
@@ -330,6 +331,56 @@ function RSVPOverlay({ enabled }) {
   );
 }
 
+function WeddingGallery() {
+  const [active, setActive] = useState(0);
+  const [missing, setMissing] = useState({});
+  const gesture = useRef(null);
+  const wheelTime = useRef(0);
+  const photos = [1, 2, 3, 4];
+  const move = (direction) => setActive(i => (i + direction + photos.length) % photos.length);
+  useEffect(() => {
+    // Reset on a full page load or a browser back-forward cache restore.
+    const reset = () => setActive(0);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
+  function start(e) {
+    if (e.target.closest('button') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  }
+  function end(e) {
+    const g = gesture.current;
+    gesture.current = null;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.25) move(dx < 0 ? 1 : -1);
+  }
+  return (
+    <div id="gallery-scene" className="gallery-page">
+      <img className="gallery-backdrop" src="./assets/gallery-background.webp" alt="" aria-hidden="true" draggable="false" />
+      <div className="gallery-art-frame">
+        <img className="gallery-art" src="./assets/gallery-background.webp" alt="Our Story — The Beginning of Forever — November 26, 2026. One beautiful day. A lifetime of memories." draggable="false" />
+        <div className="gallery-frame" role="region" aria-roledescription="carousel" aria-label="Four wedding photographs" tabIndex={0}
+          onPointerDown={start} onPointerUp={end} onPointerCancel={() => { gesture.current = null; }}
+          onWheel={e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 18 && Date.now() - wheelTime.current > 400) { wheelTime.current = Date.now(); move(e.deltaX > 0 ? 1 : -1); } }}
+          onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1); } }}>
+          {photos.map((n, i) => <div className="gallery-photo" key={n} hidden={i !== active} role="group" aria-label={`Photograph ${n} of 4`}>
+            {missing[n] ? <div className="gallery-placeholder"><span>✦</span><p>Wedding photograph {n}</p></div> :
+              <img src={`./assets/wedding-${n}.jpg`} alt={`Nithin and Kusuma — wedding photograph ${n}`} draggable="false" onError={() => setMissing(old => ({ ...old, [n]: true }))} />}
+          </div>)}
+          <button type="button" className="gallery-arrow gallery-prev" aria-label="Previous photograph" onClick={() => move(-1)}>‹</button>
+          <button type="button" className="gallery-arrow gallery-next" aria-label="Next photograph" onClick={() => move(1)}>›</button>
+        </div>
+        <div className="gallery-dots" aria-label="Choose photograph">
+          {photos.map((n,i) => <button type="button" key={n} aria-label={`Show photograph ${n}`} aria-current={active === i ? 'true' : undefined} onClick={() => setActive(i)}><span /></button>)}
+        </div>
+        <span className="sr-only" aria-live="polite">Photograph {active + 1} of 4</span>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const sceneRefs = useRef([]);
@@ -379,13 +430,13 @@ function App() {
             className={`standard-scene ${activeIndex === index ? 'is-active' : ''}`}
             aria-label={scene.alt}
           >
-            <Scene scene={scene} index={index}>
-              {index === 3 && <VenueHotspot enabled={activeIndex === 3} />}
-              {index === 5 && <>
+            {scene.id === 'gallery-scene' ? <WeddingGallery /> : <Scene scene={scene} index={index}>
+              {scene.id === 'venue-scene' && <VenueHotspot enabled={activeIndex === index} />}
+              {scene.id === 'rsvp-scene' && <>
                 <div className="rsvp-art-mask" aria-hidden="true" />
-                <RSVPOverlay enabled={activeIndex === 5} />
+                <RSVPOverlay enabled={activeIndex === index} />
               </>}
-            </Scene>
+            </Scene>}
           </section>
         ))}
       </main>
