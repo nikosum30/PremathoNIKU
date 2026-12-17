@@ -195,8 +195,8 @@ function RSVPOverlay({ enabled }) {
 
       setStatus('success');
       setMessage(attendance === 'Attending'
-        ? "You're on the list! We can't wait to celebrate with you in Charlotte."
-        : "Thank you for letting us know. We'll miss having you there, and we truly appreciate your response.");
+        ? "We're so happy you'll be joining us. We can't wait to celebrate this special evening together."
+        : "We'll miss having you with us, but your love and wishes mean just as much.");
     } catch (error) {
       setStatus('error');
       setMessage(error?.message || 'We could not save your RSVP. Please try again.');
@@ -206,10 +206,16 @@ function RSVPOverlay({ enabled }) {
   if (status === 'success') {
     return (
       <div className={`rsvp-success ${enabled ? 'is-enabled' : ''}`} aria-live="polite">
-        <div className="success-star">✦</div>
-        <strong>{attendance === 'Attending' ? "You're on the list!" : 'Thank you!'}</strong>
+        <div className="success-status">{attendance === 'Attending' ? 'RSVP Confirmed' : 'Response Received'}</div>
+        <div className="success-star" aria-hidden="true">✦</div>
+        <strong>{attendance === 'Attending' ? 'See you in Charlotte!' : "Near or far, you're in our hearts."}</strong>
         <p>{message}</p>
-        <button type="button" onClick={() => setStatus('idle')}>Edit response</button>
+        <button type="button" tabIndex={enabled ? 0 : -1} onClick={() => setStatus('idle')}>Edit RSVP</button>
+        <div className="success-signature">
+          <span>With love,</span>
+          <span className="success-names">Nithin &amp; Kusuma</span>
+          <span className="success-hashtag">#premathoNIKU</span>
+        </div>
       </div>
     );
   }

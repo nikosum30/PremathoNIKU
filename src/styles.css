@@ -327,46 +327,114 @@ select.rsvp-control {
   font-size: clamp(10px, 1.2vh, 14px);
 }
 
+/* Confirmation cards only: size relative to the actual RSVP artwork,
+   which is narrower than the viewport on mobile and desktop. */
+#rsvp-scene .art-frame { container-type: inline-size; }
+
 .rsvp-success {
   left: 13.2%;
   right: 13.2%;
   top: 28.4%;
-  padding: 9% 7% 7%;
+  min-height: 44%;
+  padding: 4.2% 4.8%;
   border: 1px solid rgba(230,188,120,.78);
   border-radius: 18px;
   background: rgba(3,20,35,.985);
   color: var(--ivory);
   text-align: center;
   box-shadow: 0 16px 50px rgba(0,0,0,.30);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  gap: clamp(6px, 2.45cqw, 14px);
+}
+
+.rsvp-success.is-enabled { animation: rsvp-confirm-in .28s ease-out both; }
+@keyframes rsvp-confirm-in { from { opacity: 0; } to { opacity: 1; } }
+
+.rsvp-success .success-status {
+  color: var(--champagne);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: 10px;
+  font-size: clamp(9px, 2.9cqw, 15px);
+  line-height: 1.2;
 }
 
 .rsvp-success .success-star {
   color: var(--champagne);
-  font-size: clamp(34px, 5vh, 64px);
-  margin-bottom: .25em;
+  font-size: 32px;
+  font-size: clamp(22px, 10cqw, 48px);
+  line-height: 1;
 }
 
 .rsvp-success strong {
   display: block;
-  font-size: clamp(24px, 4vh, 48px);
+  font-size: 24px;
+  font-size: clamp(17px, 7.2cqw, 36px);
   font-weight: 400;
-  line-height: 1.06;
+  line-height: 1.14;
+  text-wrap: balance;
 }
 
 .rsvp-success p {
-  margin: 1.2em auto 1.6em;
+  margin: 0;
   max-width: 28em;
-  font-size: clamp(12px, 1.8vh, 18px);
+  font-size: 13px;
+  font-size: clamp(11px, 4.1cqw, 20px);
   line-height: 1.5;
 }
 
 .rsvp-success button {
   border: 1px solid rgba(230,188,120,.6);
   border-radius: 999px;
-  padding: .65em 1.25em;
+  padding: .5em 1.15em;
   color: var(--ivory);
   background: rgba(230,188,120,.08);
   cursor: pointer;
+  font-size: 13px;
+  font-size: clamp(11px, 4.1cqw, 19px);
+  min-height: 36px;
+  min-height: clamp(35px, 11cqw, 44px);
+}
+
+.rsvp-success button:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 3px;
+}
+
+.rsvp-success .success-signature {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2em;
+  padding-top: .65em;
+  border-top: 1px solid rgba(230,188,120,.23);
+  font-size: 12px;
+  font-size: clamp(10px, 3.65cqw, 17px);
+  font-style: italic;
+  line-height: 1.28;
+}
+
+.rsvp-success .success-names {
+  color: var(--champagne);
+  font-size: 1.15em;
+}
+
+.rsvp-success .success-hashtag {
+  color: var(--champagne);
+  font-style: normal;
+  font-size: .94em;
+  letter-spacing: .035em;
+  margin-top: .25em;
+  text-shadow: 0 0 10px rgba(230,188,120,.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-success.is-enabled { animation: none; }
 }
 
 .sr-only {
