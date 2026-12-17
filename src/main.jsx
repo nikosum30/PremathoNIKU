@@ -13,7 +13,7 @@ const SCENES = [
   { id: 'invitation-scene', src: './assets/03-invitation.webp', alt: 'Wedding reception invitation — January 9, 2027 at 7:00 PM', aspect: 941 / 1671 },
   { id: 'venue-scene', src: './assets/04-venue.webp', alt: 'Utsav Event Spaces — 5533 Westpark Drive, Charlotte, North Carolina', aspect: 941 / 1671 },
   { id: 'dress-scene', src: './assets/05-dress.webp', alt: 'Dress code — An Evening to Shine, Indian or Western attire', aspect: 941 / 1672 },
-  { id: 'rsvp-scene', src: './assets/06-rsvp.webp', alt: 'RSVP form', aspect: 824 / 1908 },
+  { id: 'rsvp-scene', src: './assets/06-rsvp.webp', alt: 'RSVP form', aspect: 941 / 1672 },
 ];
 
 function StarField() {
@@ -444,7 +444,6 @@ function App() {
             {scene.id === 'gallery-scene' ? <WeddingGallery /> : <Scene scene={scene} index={index}>
               {scene.id === 'venue-scene' && <VenueHotspot enabled={activeIndex === index} />}
               {scene.id === 'rsvp-scene' && <>
-                <div className="rsvp-art-mask" aria-hidden="true" />
                 <RSVPOverlay enabled={activeIndex === index} />
               </>}
             </Scene>}
