@@ -361,13 +361,18 @@ function WeddingGallery() {
       <img className="gallery-backdrop" src="./assets/gallery-background.webp" alt="" aria-hidden="true" draggable="false" />
       <div className="gallery-art-frame">
         <img className="gallery-art" src="./assets/gallery-background.webp" alt="Our Story — The Beginning of Forever — November 26, 2026. One beautiful day. A lifetime of memories." draggable="false" />
+        <div className="gallery-frame-matte" aria-hidden="true" />
         <div className="gallery-frame" role="region" aria-roledescription="carousel" aria-label="Four wedding photographs" tabIndex={0}
           onPointerDown={start} onPointerUp={end} onPointerCancel={() => { gesture.current = null; }}
           onWheel={e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 18 && Date.now() - wheelTime.current > 400) { wheelTime.current = Date.now(); move(e.deltaX > 0 ? 1 : -1); } }}
           onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1); } }}>
           {photos.map((n, i) => <div className="gallery-photo" key={n} hidden={i !== active} role="group" aria-label={`Photograph ${n} of 4`}>
             {missing[n] ? <div className="gallery-placeholder"><span>✦</span><p>Wedding photograph {n}</p></div> :
-              <img src={`./assets/wedding-${n}.jpg`} alt={`Nithin and Kusuma — wedding photograph ${n}`} draggable="false" onError={() => setMissing(old => ({ ...old, [n]: true }))} />}
+              <>
+                <img className="gallery-photo-fill" src={`./assets/wedding-${n}.jpg`} alt="" aria-hidden="true" draggable="false" />
+                <div className="gallery-photo-shade" aria-hidden="true" />
+                <img className="gallery-photo-main" src={`./assets/wedding-${n}.jpg`} alt={`Nithin and Kusuma — wedding photograph ${n}`} draggable="false" onError={() => setMissing(old => ({ ...old, [n]: true }))} />
+              </>}
           </div>)}
           <button type="button" className="gallery-arrow gallery-prev" aria-label="Previous photograph" onClick={() => move(-1)}>‹</button>
           <button type="button" className="gallery-arrow gallery-next" aria-label="Next photograph" onClick={() => move(1)}>›</button>
