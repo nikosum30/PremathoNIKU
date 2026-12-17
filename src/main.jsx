@@ -214,7 +214,7 @@ function RSVPOverlay({ enabled }) {
         <div className="success-signature">
           <span>With love,</span>
           <span className="success-names">Nithin &amp; Kusuma</span>
-          <span className="success-hashtag">#premathoNIKU</span>
+          <span className="success-hashtag">#premathoNiKu</span>
         </div>
       </div>
     );
